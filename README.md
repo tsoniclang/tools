@@ -9,10 +9,9 @@ Tools for Tsonic.
 ./clone-all.sh --archived <container_dir>
 ```
 
-For example, `./clone-all.sh /home/gorge/workspace/tsoniclang` creates one
+For example, `./clone-all.sh ~/tsoniclang` creates one
 checkout per repository directly inside that directory, such as
-`/home/gorge/workspace/tsoniclang/tsonic` and
-`/home/gorge/workspace/tsoniclang/tsonic-js`.
+`~/tsoniclang/tsonic` and `~/tsoniclang/tsonic-js`.
 
 Requires Bash, Git, curl, jq, sort, and working GitHub SSH access. Repository
 discovery uses GitHub's paginated organization API, not a hardcoded list. It
