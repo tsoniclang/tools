@@ -16,7 +16,8 @@ checkout per repository directly inside that directory, such as
 Requires Bash, Git, curl, jq, sort, and working GitHub SSH access. Repository
 discovery uses GitHub's paginated organization API, not a hardcoded list. It
 includes forks and does not use shallow clones. Archived repositories are left
-out unless `--archived` is given.
+out unless `--archived` is given. If all of them are archived, the script says
+so and ends with 0.
 
 Without `GITHUB_TOKEN`, discovery includes public repositories only. Export a
 token with access to the required private repositories to include those too.
