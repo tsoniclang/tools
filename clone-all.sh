@@ -39,6 +39,7 @@ else
   printf 'Discovering public repositories; set GITHUB_TOKEN to include accessible private repositories.\n'
 fi
 
+found=0
 repositories=()
 page=1
 while :; do
@@ -55,15 +56,21 @@ while :; do
     printf 'Invalid repository listing on page %s; nothing was cloned.\n' "$page" >&2
     exit 1
   fi
-  if [[ $(jq length <<< "$response") -eq 0 ]]; then break; fi
+  count=$(jq length <<< "$response")
+  if [[ $count -eq 0 ]]; then break; fi
+  found=$((found + count))
   names=$(jq -r --argjson archived "$archived" '.[] | select($archived or (.archived | not)) | .name' <<< "$response")
   while IFS= read -r name; do if [[ -n $name ]]; then repositories+=("$name"); fi; done <<< "$names"
   page=$((page + 1))
 done
 
-if [[ ${#repositories[@]} -eq 0 ]]; then
+if [[ $found -eq 0 ]]; then
   printf 'No tsoniclang repositories are visible to this request.\n' >&2
   exit 1
+fi
+if [[ ${#repositories[@]} -eq 0 ]]; then
+  printf 'Nothing to clone: every visible repository is archived (%s). --archived includes them.\n' "$found"
+  exit 0
 fi
 
 mkdir -p -- "$1"
