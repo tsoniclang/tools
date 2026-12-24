@@ -6,16 +6,17 @@ Tools for Tsonic.
 
 ```sh
 ./clone-all.sh <container_dir>
+./clone-all.sh --archived <container_dir>
 ```
 
-For example, `./clone-all.sh /home/gorge/workspace/tsoniclang` creates one
+For example, `./clone-all.sh ~/tsoniclang` creates one
 checkout per repository directly inside that directory, such as
-`/home/gorge/workspace/tsoniclang/tsonic` and
-`/home/gorge/workspace/tsoniclang/tsonic-rust`.
+`~/tsoniclang/tsonic` and `~/tsoniclang/tsonic-js`.
 
 Requires Bash, Git, curl, jq, sort, and working GitHub SSH access. Repository
 discovery uses GitHub's paginated organization API, not a hardcoded list. It
-includes forks and archived repositories, and does not use shallow clones.
+includes forks and does not use shallow clones. Archived repositories are left
+out unless `--archived` is given.
 
 Without `GITHUB_TOKEN`, discovery includes public repositories only. Export a
 token with access to the required private repositories to include those too.

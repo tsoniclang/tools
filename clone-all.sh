@@ -4,12 +4,17 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 usage() {
-  printf 'Usage: %s <container_dir>\n' "${0##*/}"
+  printf 'Usage: %s [--archived] <container_dir>\n' "${0##*/}"
 }
 
 if [[ $# -eq 1 && ( $1 == --help || $1 == -h ) ]]; then
   usage
   exit 0
+fi
+archived=false
+if [[ ${1:-} == --archived ]]; then
+  archived=true
+  shift
 fi
 if [[ $# -ne 1 || -z ${1:-} ]]; then
   usage >&2
@@ -45,13 +50,14 @@ while :; do
   fi
   if ! jq -e -s 'length == 1 and (.[0] | type == "array" and all(.[];
     (.name | type == "string" and test("^[A-Za-z0-9_.-]+$") and . != "." and . != "..")
-    and .full_name == ("tsoniclang/" + .name)))' <<< "$response" >/dev/null; then
+    and .full_name == ("tsoniclang/" + .name)
+    and (.archived | type == "boolean")))' <<< "$response" >/dev/null; then
     printf 'Invalid repository listing on page %s; nothing was cloned.\n' "$page" >&2
     exit 1
   fi
-  names=$(jq -r '.[].name' <<< "$response")
-  if [[ -z $names ]]; then break; fi
-  while IFS= read -r name; do repositories+=("$name"); done <<< "$names"
+  if [[ $(jq length <<< "$response") -eq 0 ]]; then break; fi
+  names=$(jq -r --argjson archived "$archived" '.[] | select($archived or (.archived | not)) | .name' <<< "$response")
+  while IFS= read -r name; do if [[ -n $name ]]; then repositories+=("$name"); fi; done <<< "$names"
   page=$((page + 1))
 done
 
